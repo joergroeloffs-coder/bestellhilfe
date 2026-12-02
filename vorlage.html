@@ -344,7 +344,7 @@ const DATEN=__DATEN__;
 (function(){
 'use strict';
 /* Versionsnummer der App: bei jeder Änderung an der App hochzählen (neue Angebote zählen nicht) */
-const VERSION='1.0';
+const VERSION='1.1';
 const ITEMS=DATEN.items, BASIS=DATEN.basis, STAND=DATEN.stand, SORTIMENT=DATEN.sortiment||DATEN.stand;
 const $=id=>document.getElementById(id);
 const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -479,7 +479,7 @@ function preisText(a){return a.per100?`${eur(einzel(a))}/kg`:eur(a.p)+(a.g?` · 
 const offen=new Set(), mehr=new Set();
 const ABT=['Obst & Gemüse','Milch, Eier & Käse','Fleisch, Wurst & Fisch','Brot & Backen','Nudeln, Reis, Soßen & Gewürze','Konserven & Fertiges','Frühstück & Süßes','Getränke & Kaffee','Pflanzliches','Tiefgekühltes'];
 const ABTTEST=[[9,/TK\/|^Eis\//],[8,/^Pflanzliche/],[0,/^(Obst|Gemuese|Vorgepackte-Ware)\//],[1,/^(Eier-Kaese-Molkerei|Joghurt-Desserts|Kaese)/],[2,/^(Fleisch|Fleisch-Wurst-Fisch|Wurst-Aufschnitt)/],
-  [3,/^Brot-Backzutaten/],[4,/^Sossen|Nudeln|Reis|Pasta/],[5,/^(Konserven|Fertiggerichte|Convenience)/],[6,/^(Rund-um|Kuchen|Knabber)/],[7,/^(Wasser|Heiss)/]];
+  [3,/^Brot-Backzutaten/],[4,/^Sossen|Nudeln|Reis|Pasta/],[5,/^(Konserven|Fertiggerichte|Convenience)/],[6,/^(Rund-um|Kuchen|Knabber)/],[7,/^(Wasser|Heiss|Bier)/]];
 function abtIndex(a){const t=ABTTEST.find(x=>x[1].test(a.c));return t?t[0]:ABT.length}
 function abtName(j){return j<ABT.length?ABT[j]:'Sonstiges'}
 function zeigeListe(){

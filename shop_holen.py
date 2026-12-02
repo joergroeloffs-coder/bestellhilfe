@@ -15,6 +15,8 @@ KOPF = {"User-Agent": "Bestellhilfe-Preisabruf (privates Projekt, 1 Anfrage nach
 PAUSE = 2.0  # robots.txt des Shops: Crawl-delay 2
 BILD = "https://olivia3-images.maexware-kundencloud.de/out/pictures/generated/product/1/240_240_75/"  # Bildserver des Shops
 hier = os.path.dirname(os.path.abspath(__file__))
+# Aus manchen Abteilungen nur bestimmte Marken (Jörg, 2026-12-02: bei Limonaden nur Cola & Co. und deit)
+NUR_MARKEN = {"/Getraenke-EDEKA/Wasser-Softgetraenke/Limonaden": re.compile(r"^(Coca-Cola|Fanta|Sprite|deit)\b", re.I)}
 
 
 def seite(pfad, versuche=4):
@@ -105,7 +107,7 @@ if __name__ == "__main__":
             except Exception as e:
                 print("FEHLER", pfad, e, flush=True)
                 continue
-            neu = [a for a in liste if a["u"] not in gesehen]
+            neu = [a for a in liste if a["u"] not in gesehen and (pfad not in NUR_MARKEN or NUR_MARKEN[pfad].search(a["t"]))]
             gesehen.update(a["u"] for a in neu)
             alle += neu
             print(f"{i}/{len(kats)} {pfad}: {len(neu)} Artikel (gesamt {len(alle)})", flush=True)
