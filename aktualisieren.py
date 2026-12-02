@@ -10,7 +10,7 @@ Abgelaufene Angebote behalten ihr altes Datum; die App zeigt dann „Angebot vor
 Aufruf:  python -I aktualisieren.py [--erzwingen]
 Läuft jeden Mittwoch früh als geplante Aufgabe in Windows (siehe wochenlauf.ps1, einrichten.ps1).
 """
-import datetime, json, os, re, shutil, subprocess, sys
+import collections, datetime, json, os, re, shutil, subprocess, sys
 
 hier = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, hier)
@@ -39,11 +39,19 @@ def schluessel(u):
     return re.sub(r"(-EDEKA)?(-\d+)?\.html$", "", u.rsplit("/", 1)[-1])
 
 
-neu = {schluessel(a["u"]): a for a in angebote}
 sortiment = json.load(open(os.path.join(hier, "sortiment.json"), encoding="utf-8"))
+# Nur eindeutige Zuordnungen: Viele Shop-Artikel heißen gleich (z. B. „EDEKA Regional Klasse I“ für Kohl,
+# Tomaten, Äpfel ...) und unterscheiden sich nur durch -EDEKA-3 o. ä. Passt ein Schlüssel auf mehrere
+# Artikel oder mehrere Angebote, wird nichts zugeordnet (lieber ein Angebot zu wenig als ein falsches).
+zahl_s = collections.Counter(schluessel(x["u"]) for x in sortiment)
+zahl_a = collections.Counter(schluessel(a["u"]) for a in angebote)
+neu = {schluessel(a["u"]): a for a in angebote}
+mehrdeutig = sum(1 for k in neu if zahl_a[k] > 1 or zahl_s[k] > 1)
+print(mehrdeutig, "Angebote ausgelassen, weil nicht eindeutig zuzuordnen")
 treffer = 0
 for x in sortiment:
-    a = neu.get(schluessel(x["u"]))
+    k = schluessel(x["u"])
+    a = neu.get(k) if zahl_s[k] == 1 and zahl_a[k] == 1 else None
     if a:
         x["p"], x["bis"] = a["p"], a["bis"]
         if a["g"]:
