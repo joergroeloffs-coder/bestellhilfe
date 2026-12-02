@@ -1,5 +1,6 @@
 # Wochenlauf der Bestellhilfe: aktuelle Angebote holen und die App hochladen.
-# Laeuft als geplante Aufgabe in Windows (Mittwoch frueh) auf einem oder mehreren PCs.
+# Laeuft als geplante Aufgabe in Windows (Mittwoch frueh und bei jeder Anmeldung) auf einem oder mehreren PCs.
+# Gibt es keine neuen Angebote, ist der Lauf nach wenigen Sekunden fertig.
 # Jeder PC hat eine eigene Kopie dieses Repos (nicht im OneDrive-Ordner).
 # Ablauf: neuesten Stand holen (git pull) -> aktualisieren.py -> bei Aenderung hochladen.
 # Hat ein anderer PC die Angebote dieser Woche schon geholt, steht das im geholten stand.json,
@@ -20,6 +21,18 @@ function Fuehre-Aus($exe, [string[]]$argumente) {
 
 Schreib "=== Start auf $env:COMPUTERNAME"
 Set-Location $hier
+
+# Direkt nach dem Einschalten ist das Netz oft noch nicht da: bis zu 5 Minuten warten.
+function Netz-Da {
+    try { [Net.Dns]::GetHostAddresses('github.com') | Out-Null; [Net.Dns]::GetHostAddresses('lueck-niebuell.edeka.shop') | Out-Null; return $true }
+    catch { return $false }
+}
+$warten = 0
+while (-not (Netz-Da)) {
+    if ($warten -ge 300) { Schreib 'FEHLER: nach 5 Minuten noch kein Netz, Abbruch (naechster Versuch bei der naechsten Anmeldung)'; exit 1 }
+    Start-Sleep -Seconds 15; $warten += 15
+}
+if ($warten -gt 0) { Schreib "  Netz nach $warten Sekunden da" }
 
 if ((Fuehre-Aus 'git' @('pull', '--ff-only')) -ne 0) { Schreib 'FEHLER: git pull'; exit 1 }
 
