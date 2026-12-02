@@ -750,8 +750,11 @@ document.addEventListener('keydown',ev=>{
 });
 $('mikro').addEventListener('click',macheMikro('mikro','eingabe','mikroStatus',', '));
 $('hMikro').addEventListener('click',macheMikro('hMikro','hText','hStatus','\n'));
-$('hText').addEventListener('input',handyLinks);
-$('hLeeren').addEventListener('click',()=>{$('hText').value='';handyLinks()});
+/* Ideen am Handy bleiben gespeichert, auch wenn die App geschlossen wird (zum Sammeln über Tage) */
+function ideenSpeichern(){try{localStorage.setItem('bh_ideen',$('hText').value)}catch(e){}}
+try{const g=localStorage.getItem('bh_ideen');if(g)$('hText').value=g}catch(e){}
+$('hText').addEventListener('input',()=>{ideenSpeichern();handyLinks()});
+$('hLeeren').addEventListener('click',()=>{if(!$('hText').value.trim())return;if(!confirm('Alle gesammelten Ideen löschen?'))return;$('hText').value='';ideenSpeichern();handyLinks()});
 $('hKop').addEventListener('click',async()=>{const ok=await kopiere(handyText());const k=$('hKop');k.textContent=ok?'Kopiert ✓':'Kopieren nicht möglich';setTimeout(()=>{k.textContent='Kopieren'},2500)});
 $('verstehen').addEventListener('click',verstehen);
 $('leeren').addEventListener('click',()=>{$('eingabe').value=''});
