@@ -170,6 +170,8 @@ main{padding-bottom:110px}
 .kachel .kfuss .kq{min-width:34px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .kachel .kfuss button.pm{border:1px solid var(--watt);background:var(--wattHell);color:var(--watt);width:36px;height:32px;border-radius:var(--radius);font-size:18px;cursor:pointer}
 .hProspekt{margin-top:10px;padding-top:4px}
+.aFest{position:sticky;top:var(--kopfH,0px);z-index:3;background:var(--flaeche);margin:0 -12px;padding:6px 12px 8px;border-bottom:1px solid var(--linieFein)}
+.hVersion{text-align:center;font-size:12px;color:var(--tinteWeich);padding:14px 0 6px}
 /* Handy: Mikrofon und Ideen bleiben oben stehen, die Angebote laufen darunter durch */
 .hFest{position:sticky;top:0;z-index:4;background:var(--flaeche);margin:0 -12px;padding:8px 12px 2px;border-bottom:2px solid var(--messingRand);box-shadow:0 4px 8px -6px rgba(0,0,0,.25)}
 .hEingabe{display:flex;gap:10px;align-items:stretch}
@@ -227,6 +229,7 @@ main{padding-bottom:110px}
   <div class="hProspekt" id="hProspekt">
     <div class="prospekt eng" id="hListe"></div>
   </div>
+  <div class="hVersion" id="hVersion"></div>
 </section></div>
 
 <main>
@@ -314,8 +317,10 @@ main{padding-bottom:110px}
   <section class="schirm nichtdruck" id="reiter-angebote">
     <h2>Prospekt: Das ist gerade günstig</h2>
     <div class="hinweis">Die Angebote dieser Woche aus dem Shop. Mit „In den Wagen“ kommt ein Artikel auf die Liste, mit + und − stellst du die Menge ein.</div>
+    <div class="aFest">
     <div class="zeile"><label class="feld">Suchen<input type="text" id="aSuche" placeholder="z. B. Schnitzel, Käse, Joghurt"></label></div>
     <div class="chips" id="aKat"></div>
+    </div>
     <div id="aListe"></div>
   </section>
 </main>
@@ -338,6 +343,8 @@ const DATEN=__DATEN__;
 <script>
 (function(){
 'use strict';
+/* Versionsnummer der App: bei jeder Änderung an der App hochzählen (neue Angebote zählen nicht) */
+const VERSION='1.0';
 const ITEMS=DATEN.items, BASIS=DATEN.basis, STAND=DATEN.stand, SORTIMENT=DATEN.sortiment||DATEN.stand;
 const $=id=>document.getElementById(id);
 const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -776,6 +783,9 @@ $('lesezeichen').href=skriptText;
 $('lesezeichen').addEventListener('click',ev=>{ev.preventDefault();meld('shopStatus','Nicht hier klicken: den Knopf mit der Maus in die Lesezeichen-Leiste ziehen.')});
 $('skriptKopieren').addEventListener('click',async()=>meld('shopStatus',(await kopiere(skriptText))?'Skript kopiert.':'Kopieren nicht möglich.'));
 $('aSuche').addEventListener('input',zeigeAngebote);
+/* Suche und Abteilungen im Prospekt bleiben direkt unter der Kopfzeile stehen */
+const kopfHoehe=()=>document.documentElement.style.setProperty('--kopfH',document.querySelector('header').offsetHeight+'px');
+kopfHoehe(); if(window.ResizeObserver)new ResizeObserver(kopfHoehe).observe(document.querySelector('header')); else addEventListener('resize',kopfHoehe);
 ['schiff','personen','proPerson'].forEach(id=>$(id).addEventListener('input',()=>{
   SET.schiff=$('schiff').value; SET.personen=Math.max(1,+$('personen').value||1); SET.proPerson=Math.max(1,+$('proPerson').value||1); zeigeListe();}));
 
@@ -791,7 +801,8 @@ function reiter(n){
 /* ---------- Start ---------- */
 laden();
 $('schiff').value=SET.schiff||''; $('personen').value=SET.personen; $('proPerson').value=SET.proPerson;
-$('stand').textContent=`Angebote vom ${datum(STAND)}${ANGBIS?', gültig bis '+ANGBIS:', keine gültigen mehr'} · Sortiment vom ${datum(SORTIMENT)}, ${A.length.toLocaleString('de-DE')} Artikel · EDEKA Lück Niebüll`;
+$('hVersion').textContent='Bestellhilfe Version '+VERSION+' · Angebote vom '+datum(STAND);
+$('stand').textContent=`Version ${VERSION} · Angebote vom ${datum(STAND)}${ANGBIS?', gültig bis '+ANGBIS:', keine gültigen mehr'} · Sortiment vom ${datum(SORTIMENT)}, ${A.length.toLocaleString('de-DE')} Artikel · EDEKA Lück Niebüll`;
 const tage=Math.round((heute-new Date(STAND))/86400000);
 if(tage>7){const w=$('alt');w.style.display='block';w.textContent=`Achtung: Die Angebote sind ${tage} Tage alt. Angebote können abgelaufen sein. Die Angebote werden jeden Mittwoch früh von selbst neu geholt; bitte vor dem Bestellen die Preise im Shop prüfen.`}
 if(!SR)$('mikro').title='Keine Spracheingabe in diesem Browser; Tastatur-Mikrofon nutzen';
