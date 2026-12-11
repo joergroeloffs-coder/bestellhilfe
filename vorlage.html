@@ -77,6 +77,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .badge.stamm{background:var(--wattHell);color:var(--watt);border-color:var(--watt)}
 .badge.veg{background:var(--wattHell);color:var(--watt);border-color:var(--watt)}
 .badge.info{background:var(--grund);color:var(--tinteWeich)}
+/* No-Name-Vergleich: Angebot gegen GUT&GÜNSTIG (Grundpreis) */
+.badge.nnT{background:var(--ziegelHell);color:var(--ziegel);border-color:var(--ziegel)}
+.badge.nnG{background:var(--wattHell);color:var(--watt);border-color:var(--watt)}
+.kachel .knn{font-size:11px;line-height:1.3;border-radius:3px;padding:2px 5px}
+.kachel .knn.nnT{background:var(--ziegelHell);color:var(--ziegel)}
+.kachel .knn.nnG{background:var(--wattHell);color:var(--watt)}
 .summe{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:68px}
 .postenFuss{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;margin-left:28px}
 .menge{display:inline-flex;align-items:center;border:1px solid var(--linie);border-radius:var(--radius);overflow:hidden}
@@ -344,7 +350,7 @@ const DATEN=__DATEN__;
 (function(){
 'use strict';
 /* Versionsnummer der App: bei jeder Änderung an der App hochzählen (neue Angebote zählen nicht) */
-const VERSION='1.3';
+const VERSION='1.4';
 const ITEMS=DATEN.items, BASIS=DATEN.basis, STAND=DATEN.stand, SORTIMENT=DATEN.sortiment||DATEN.stand;
 const $=id=>document.getElementById(id);
 const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -365,6 +371,20 @@ function hash(u){let h=5381;for(let k=0;k<u.length;k++)h=((h<<5)+h+u.charCodeAt(
 const BYHASH=new Map(); A.forEach(a=>{a.h=hash(a.u);BYHASH.set(a.h,a.i)});
 const STAMM=DATEN.stamm.map(s=>({k:s.k,i:s.i,m:s.m})); const STAMMSET=new Set(STAMM.map(s=>s.i));
 const STAMMWORTE=new Map(STAMM.map(s=>[s.i,nz(s.k).split(' ')]));
+/* No-Name-Vergleich (aus bauen.py/vergleich.py): Angebot -> [GUT&GÜNSTIG-Artikel, 1 = feste Liste / 0 = automatisch "ähnlich", 1 = G&G-Preis unsicher (altes Angebot)] */
+const VGL=DATEN.vgl||{};
+const einheit=a=>a.per100?'kg':((/€\s*\/\s*(kg|l)/.exec(a.g||'')||[])[1]||'');
+function noName(a){
+  if(!a.aktiv||!VGL[a.i])return null;
+  const g=A[VGL[a.i][0]]; if(!g||!a.gk||!g.gk)return null;
+  const e=einheit(a); if(!e||e!==einheit(g))return null;
+  const teurer=a.gk>g.gk+0.005;
+  const wie=VGL[a.i][1]?'':'ähnlich: ';
+  const kurz=g.t.replace(/^GUT\s*&\s*GÜNSTIG\s*/i,'');
+  const alt=!!VGL[a.i][2], pr=alt?' (G&G-Preis prüfen)':'';
+  return {g,teurer,kurz,fest:!!VGL[a.i][1],titel:`${wie}GUT&GÜNSTIG ${kurz}: ${eur(g.gk)}/${e}, Angebot: ${eur(a.gk)}/${e}${alt?'. Der G&G-Preis stammt aus einem abgelaufenen Angebot und kann inzwischen höher sein.':''}`,
+    text:(teurer?`G&G billiger: ${eur(g.gk)}/${e}`:`billiger als G&G (${eur(g.gk)}/${e})`)+pr};
+}
 
 /* ---------- Suche ---------- */
 const SYN={jogurt:['joghurt'],hack:['hackfleisch'],nudeln:['nudeln','spaghetti','penne','fusilli'],broetchen:['broetchen','brötchen'],
@@ -473,6 +493,7 @@ function badges(a){
   if(a.bio)h+='<span class="badge info">Bio</span>';
   if(a.pf)h+='<span class="badge info">+ Pfand</span>';
   if(a.per100)h+='<span class="badge info">nach Gewicht</span>';
+  const nn=noName(a); if(nn)h+=`<span class="badge ${nn.teurer?'nnT':'nnG'}" title="${esc(nn.titel)}">${esc(nn.text)}</span>`;
   return h;
 }
 function preisText(a){return a.per100?`${eur(einzel(a))}/kg`:eur(a.p)+(a.g?` · ${a.g}`:'')}
@@ -504,7 +525,7 @@ function zeigeListe(){
         alt=`<div class="alt">${al.length?al.map(x=>`<div class="altZeile" data-tausch="${k}:${x.i}"><span>${esc(x.t)} ${badges(x)}</span><span>${preisText(x)}</span></div>`).join(''):'<div class="leer">Keine weiteren Treffer.</div>'}
           <div style="margin-top:6px"><input type="text" placeholder="anders suchen …" data-neusuche="${k}"></div></div>`;
       }
-      const men=mehr.has(p.id)?`<div class="mehrMenue"><button class="knopf klein" data-andere="${p.id}">Anderer Artikel</button>
+      const men=mehr.has(p.id)?`<div class="mehrMenue"><button class="knopf klein" data-andere="${p.id}">Anderer Artikel</button>${(nn=>nn&&nn.teurer?`<button class="knopf klein" data-tausch="${k}:${nn.g.i}" title="${esc(nn.titel)}">GUT&amp;GÜNSTIG nehmen</button>`:'')(noName(a))}
           <a class="knopf klein" target="_blank" rel="noopener" href="${BASIS}${a.u}">Im Shop ansehen</a>
           <button class="knopf klein warnk" data-weg="${k}">Aus dem Wagen</button></div>`:'';
       const wt=p.roh&&nz(p.roh)!==nz(a.t)?' title="gewünscht: '+esc(p.roh)+'"':'';
@@ -654,6 +675,7 @@ function kachel(a,handy){
   return `<div class="kachel${drin?' drin':''}${handy?' tippbar':''}" data-k="${a.i}"${handy?` data-hang="${a.i}"`:''}>${bild}
     <span class="badge ang kbis">bis ${bisKurz(a)}</span>
     <div class="kname">${esc(a.t)}</div><div class="kpreis">${preis}</div><div class="kgrund">${a.per100?'nach Gewicht':esc(a.g||'')}${a.pf?' · + Pfand':''}</div>
+    ${(nn=>nn?`<div class="knn ${nn.teurer?'nnT':'nnG'}" title="${esc(nn.titel)}">${esc(nn.text)}<br>${nn.fest?'':'ähnlich: '}G&amp;G ${esc(nn.kurz)}</div>`:'')(noName(a))}
     ${handy?'':`<div class="kfuss" data-kfuss="${a.i}">${kachelFuss(a)}</div>`}</div>`;
 }
 function prospektHtml(l,mitKoepfen,handy){

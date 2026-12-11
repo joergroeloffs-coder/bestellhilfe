@@ -103,11 +103,15 @@ for name, m, mu in STAMM:
     else:
         stamm.append({"k": name, "i": hit, "m": m})
 
+sys.path.insert(0, hier)  # bei python -I fehlt der Skriptordner im Suchpfad
+import vergleich  # No-Name-Vergleich: Angebot -> vergleichbarer GUT&GÜNSTIG-Artikel
+vgl = vergleich.vergleiche(items, stand)
+
 daten = {"stand": stand, "sortiment": sortiment, "basis": "https://lueck-niebuell.edeka.shop",
-         "bild": "https://olivia3-images.maexware-kundencloud.de/out/pictures/generated/product/1/240_240_75/", "items": items, "stamm": stamm}
+         "bild": "https://olivia3-images.maexware-kundencloud.de/out/pictures/generated/product/1/240_240_75/", "items": items, "stamm": stamm, "vgl": vgl}
 vorlage = open(os.path.join(hier, "vorlage.html"), encoding="utf-8").read()
 js = json.dumps(daten, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 ziel = os.path.join(hier, "bestellhilfe.html")
 open(ziel, "w", encoding="utf-8").write(vorlage.replace("__DATEN__", js))
 print(len(items), "Artikel,", len(stamm), "Stammartikel,", sum(1 for i in items if i[5] & 1), "nach Gewicht,",
-      sum(1 for i in items if i[4]), "Angebote ->", ziel, round(os.path.getsize(ziel) / 1e6, 2), "MB")
+      sum(1 for i in items if i[4]), "Angebote,", len(vgl), "mit G&G-Vergleich ->", ziel, round(os.path.getsize(ziel) / 1e6, 2), "MB")
