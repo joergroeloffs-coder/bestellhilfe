@@ -82,6 +82,25 @@ def kategorie(pfad, kat):
     return erg
 
 
+def detail(u):
+    """Aktueller Preis eines einzelnen Artikels von seiner Artikelseite (für den No-Name-Vergleich).
+    Gibt {"p": "0,69", "g": "1,38 €/kg", "bis": "TT.MM.JJJJ" oder ""} zurück, oder None, wenn nichts zu lesen ist.
+    Nur der Hauptartikel zählt (zwischen Überschrift und Warenkorb-Knopf), nicht die „ähnlichen Artikel“ darunter."""
+    t = seite(u)
+    k = t.find('id="productTitle"')
+    if k < 0:
+        return None
+    e = t.find('class="tobasket"', k)
+    teil = t[k:e if e > 0 else k + 20000]
+    p = re.search(r'itemprop="price"[^>]*>\s*([\d.]+)\s*<', teil)
+    if not p:
+        return None
+    g = re.search(r'id="productPriceUnit"[^>]*>(.*?)</p>', teil, re.S)
+    g = re.sub(r"\s*/\s*", "/", sauber(g.group(1))) if g else ""
+    bis = re.search(r"bis\s+(\d\d\.\d\d\.\d{4})", teil)
+    return {"p": f"{float(p.group(1)):.2f}".replace(".", ","), "g": g, "bis": bis.group(1) if bis else ""}
+
+
 def pruefen():
     """Häufigstes Angebotsende auf der ersten Angebotsseite (kurz und billig), als JJJJ-MM-TT."""
     t = seite("/Angebote/?pgNr=0")

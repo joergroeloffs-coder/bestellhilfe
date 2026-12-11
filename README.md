@@ -11,7 +11,7 @@ Kleine Hilfe für die Wochenbestellung der Schiffsküche bei EDEKA Lück in Nieb
 
 ## Automatische Aktualisierung
 
-Jeden Mittwoch früh (bestellt wird meist Mittwoch und Donnerstag) holt eine geplante Aufgabe in Windows auf Jörgs PC die aktuellen Angebote: `wochenlauf.ps1` holt den neuesten Stand, `aktualisieren.py` liest nur die öffentlichen Angebotsseiten (eine Anfrage alle 2 Sekunden, wie in der robots.txt des Shops verlangt), trägt sie in das Sortiment (`sortiment.json`, Stand 25.11.2026) ein und baut die App neu (`bauen.py` aus `vorlage.html`); danach wird sie hochgeladen. Der Stand steht in `stand.json`. Mehrere PCs sind möglich: Wer zuerst läuft, holt die Angebote, die anderen merken das am `stand.json` und tun nichts. Einrichten auf einem PC: `einrichten.ps1`.
+Jeden Mittwoch früh (bestellt wird meist Mittwoch und Donnerstag) holt eine geplante Aufgabe in Windows auf Jörgs PC die aktuellen Angebote: `wochenlauf.ps1` holt den neuesten Stand, `aktualisieren.py` liest nur die öffentlichen Angebotsseiten (eine Anfrage alle 2 Sekunden, wie in der robots.txt des Shops verlangt), holt für den No-Name-Vergleich die aktuellen Preise der passenden GUT&GÜNSTIG-Artikel (nur deren Artikelseiten, rund 65), trägt alles in das Sortiment (`sortiment.json`, Stand 25.11.2026) ein und baut die App neu (`bauen.py` aus `vorlage.html`); danach wird sie hochgeladen. Der Stand steht in `stand.json`. Mehrere PCs sind möglich: Wer zuerst läuft, holt die Angebote, die anderen merken das am `stand.json` und tun nichts. Einrichten auf einem PC: `einrichten.ps1`.
 
 Bei GitHub selbst geht das nicht, weil der Shop Anfragen von GitHub-Servern ablehnt.
 
