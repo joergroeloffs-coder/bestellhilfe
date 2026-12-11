@@ -4,6 +4,7 @@ Kleine Hilfe für die Wochenbestellung der Schiffsküche bei EDEKA Lück in Nieb
 
 - [Bedienungsanleitung (PDF)](Bedienungsanleitung.pdf)
 - Wünsche tippen oder sprechen, die App ordnet sie Artikeln aus dem Shop zu und rechnet die Summe.
+- Bei Angeboten steht der vergleichbare GUT&GÜNSTIG-Artikel mit Grundpreis daneben (rot: G&G ist pro kg/l billiger, grün: Angebot ist billiger). Zuordnung: feste Liste in `vergleich.py`, sonst automatisch („ähnlich“). Im Wagen tauscht „GUT&GÜNSTIG nehmen“ den Artikel aus.
 - Per Lesezeichen den Warenkorb im Shop füllen. Das Handy dient nur als Mikrofon für Ideen.
 - **Die App bestellt nichts.** Der Warenkorb wird im Shop geprüft und von Hand bestellt.
 - Die Artikelliste mit Preisen stammt aus dem öffentlichen Shop (Stand steht oben in der App). Es sind keine persönlichen Daten enthalten. Die Einkaufsliste bleibt im Browser des Geräts gespeichert.
