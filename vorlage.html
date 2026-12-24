@@ -350,7 +350,7 @@ const DATEN=__DATEN__;
 (function(){
 'use strict';
 /* Versionsnummer der App: bei jeder Änderung an der App hochzählen (neue Angebote zählen nicht) */
-const VERSION='1.4';
+const VERSION='1.5';
 const ITEMS=DATEN.items, BASIS=DATEN.basis, STAND=DATEN.stand, SORTIMENT=DATEN.sortiment||DATEN.stand;
 const $=id=>document.getElementById(id);
 const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -388,7 +388,7 @@ function noName(a){
 
 /* ---------- Suche ---------- */
 const SYN={jogurt:['joghurt'],hack:['hackfleisch'],nudeln:['nudeln','spaghetti','penne','fusilli'],broetchen:['broetchen','brötchen'],
-  kaffee:['kaffee','caffe','bohnen'],kaese:['kaese'],wuerstchen:['wuerstchen','wiener'],tomate:['tomaten'],kartoffel:['kartoffeln'],
+  kaffee:['kaffee','caffe','caff'],apfel:['aepfel'],kaese:['kaese'],wuerstchen:['wuerstchen','wiener'],tomate:['tomaten'],kartoffel:['kartoffeln'],
   zwiebel:['zwiebeln'],ei:['eier'],gurke:['salatgurken','gurke'],schnitzel:['schnitzel'],milch:['vollmilch','milch'],oel:['oel','pflanzenoel','rapsoel']};
 function varianten(t){const v=new Set([t]);if(t.length>=5){v.add(t.replace(/(en|n|e|s)$/,''));}if(SYN[t])SYN[t].forEach(x=>v.add(nz(x)));return [...v].filter(Boolean)}
 function suche(q,max,nurAngebot){
@@ -552,7 +552,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 function chipHtml(e,veg){
   const p=LISTE.find(x=>x.id===e.i);
-  if(!p)return `<span class="chip${veg?' vegan':''}" data-stamm="${e.i}" data-k="${esc(e.k)}" title="Zuletzt etwa ${e.m} ×">${esc(e.k)}</span>`;
+  if(!p)return `<span class="chip${veg?' vegan':''}" data-stamm="${e.i}" data-k="${esc(e.k)}" title="Zuletzt etwa ${(e.m||1).toLocaleString('de-DE')}${A[e.i].per100?' kg':' ×'}">${esc(e.k)}</span>`;
   const a=A[e.i], q=p.q.toLocaleString('de-DE',{maximumFractionDigits:2})+(a.per100?' kg':' ×');
   return `<span class="chip an"><span data-sweg="${e.i}" style="cursor:pointer" title="Wieder raus">✓ ${esc(e.k)}</span>
     <button class="pm" data-smm="${e.i}" aria-label="weniger">−</button><span class="cq">${q}</span><button class="pm" data-smp="${e.i}" aria-label="mehr">+</button></span>`;
